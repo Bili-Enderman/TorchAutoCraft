@@ -1,0 +1,20 @@
+# Torch AutoCraft - English (en-US, default)
+tac.modname=Torch AutoCraft
+tac.moddescription=Automatically detects the number of vanilla torches in your hotbar and main inventory. When they drop below the threshold, it crafts vanilla torches using coal/charcoal + sticks (OreDictionary) from your inventory.
+tac.config.general=General
+tac.config.enabled=Enabled
+tac.config.enabled.tooltip=Whether to enable automatic torch crafting.
+tac.config.torchThreshold=Torch Threshold
+tac.config.torchThreshold.tooltip=Auto-craft when the total torches in the hotbar and main inventory drop below this value.
+tac.config.craftAmount=Craft Amount
+tac.config.craftAmount.tooltip=Target number of torches to craft per trigger.
+tac.config.checkIntervalTicks=Check Interval (Ticks)
+tac.config.checkIntervalTicks.tooltip=Check interval in game ticks. 20 ticks = 1 second.
+tac.config.survivalOnly=Survival Only
+tac.config.survivalOnly.tooltip=Only enable in survival mode. Disable to also apply in creative mode.
+tac.config.adventureEnabled=Adventure Mode
+tac.config.adventureEnabled.tooltip=Whether to enable auto-crafting in adventure mode.
+tac.config.preferCharcoal=Prefer Charcoal
+tac.config.preferCharcoal.tooltip=Prefer charcoal (true) or coal (false) as fuel.
+tac.config.debugLog=Debug Log
+tac.config.debugLog.tooltip=Enable debug logging (prints info on every check).

@@ -1,0 +1,14 @@
+[
+  {
+    "modid": "torchautocraft",
+    "name": "Torch AutoCraft",
+    "description": "自动检测手持栏【原版火把】数量，不足时用背包中的煤炭/木炭+木棍（OreDictionary 矿词匹配）合成原版火把补充。仅单人模式，生存/冒险可用，可通过 cfg 配置。",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "authorList": ["TorchAutoCraft"],
+    "credits": "Thanks to Minecraft Forge community",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": []
+  }
+]
