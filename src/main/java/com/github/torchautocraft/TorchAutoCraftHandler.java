@@ -24,8 +24,9 @@ import java.util.List;
  *     矿词为空（纯 Forge 1.12.2 不注册这些矿词）时回退匹配原版煤炭/木炭/木棍
  *   - 触发判定区：手持栏（slot 0~8）+ 副手/左手（slot 40，cfg 可开关，默认计入）；
  *     背包主区（slot 9~35）的火把数量完全不参与触发判定
- *   - 补充规则：副手（左手）火把数低于阈值时优先补充副手；手持栏与副手都为空
- *     （数量均为 0）时不补充（尊重玩家主动清空）；只有一侧为 0 时另一侧仍正常补充
+ *   - 补充规则：副手（左手）有火把时优先补充副手（整批合成火把直至堆叠上限，
+ *     满了才轮到手持栏）；手持栏与副手都为空（数量均为 0）时不补充（尊重玩家
+ *     主动清空）；只有一侧为 0 时另一侧仍正常补充
  *   - 运行时开关：/torchautocraft 命令可临时启用/禁用本 mod（不写入 cfg）
  *
  * 仅单人模式 / 服务端执行，排除创造模式（可配置冒险模式）。
@@ -357,7 +358,7 @@ public class TorchAutoCraftHandler {
     /**
      * 将合成出的火把分配到 副手 → 手持栏 → 背包主区 → 丢地。
      * 策略：
-     *   0) 副手（左手）火把数低于阈值时优先补充副手至阈值
+     *   0) 副手（左手）有火把时优先补充副手至堆叠上限（整批优先进副手）
      *   1) 堆叠到手持栏已有的火把格
      *   2) 填入手持栏空槽
      *   3) 手持栏满了 → 放入背包主区（slot 9~35）
@@ -366,10 +367,12 @@ public class TorchAutoCraftHandler {
     private void distributeTorchesToHotbar(InventoryPlayer inv, int torchesToAdd, int hotbarCount, int offhandCount) {
         int remaining = torchesToAdd;
 
-        // ---- 第 0 步：副手（左手）火把数低于阈值时优先补充副手至阈值 ----
-        if (TorchAutoCraft.cfgCountOffhand && offhandCount > 0 && offhandCount < TorchAutoCraft.cfgTorchThreshold) {
-            int want = TorchAutoCraft.cfgTorchThreshold - offhandCount;
-            int add = Math.min(remaining, Math.min(want, ITEM_TORCH.getItemStackLimit()));
+        // ---- 第 0 步：副手（左手）有火把时优先补充副手（直至堆叠上限 64）----
+        // 整批合成火把全部优先进副手，只有副手堆叠满了才轮到手持栏/背包，
+        // 避免"副手只补 1 个、多出的 3 个塞进手持栏"的怪行为。
+        if (TorchAutoCraft.cfgCountOffhand && offhandCount > 0) {
+            int capacity = ITEM_TORCH.getItemStackLimit() - offhandCount;
+            int add = Math.min(remaining, Math.max(0, capacity));
             if (add > 0) {
                 inv.getStackInSlot(OFFHAND_SLOT).grow(add);
                 remaining -= add;
