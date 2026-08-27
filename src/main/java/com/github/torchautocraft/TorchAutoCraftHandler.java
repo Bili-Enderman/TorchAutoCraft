@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 核心逻辑：监听玩家 tick，检测手持栏【原版火把】数量，
+ * 核心逻辑：监听玩家 tick，检测手持栏（及可选副手/左手）【原版火把】数量，
  * 不足时通过 OreDictionary 矿词匹配消耗背包中的煤炭/木炭+木棍，
  * 合成【原版火把】并补充到手持栏。
  *
@@ -22,6 +22,8 @@ import java.util.List;
  *   - 火把检测 / 产出：固定使用 ITEM_TORCH（原版火把），不走 OreDictionary
  *   - 燃料 / 木棍：走 OreDictionary（"coal" / "charcoal" / "stick"），兼容其他 mod；
  *     矿词为空（纯 Forge 1.12.2 不注册这些矿词）时回退匹配原版煤炭/木炭/木棍
+ *   - 触发判定区：手持栏（slot 0~8）+ 副手/左手（slot 40，cfg 可开关，默认计入）；
+ *     背包主区（slot 9~35）的火把数量完全不参与触发判定
  *
  * 仅单人模式 / 服务端执行，排除创造模式（可配置冒险模式）。
  */
@@ -37,10 +39,15 @@ public class TorchAutoCraftHandler {
     // 通过 Item.getItemFromBlock 取得其 ItemBlock 用于合成/比对。
     private static final Item ITEM_TORCH = Item.getItemFromBlock(Blocks.TORCH);
 
-    // ========== 主物品栏槽位范围 ==========
-    // slot 0~8 手持栏，9~35 背包主区。InventoryPlayer.getSizeInventory() 返回 41
-    // （额外含 36~39 装甲槽 + 40 副手槽），本 mod 只应操作主物品栏，绝不能碰装甲/副手。
+    // ========== 槽位范围 ==========
+    // InventoryPlayer.getSizeInventory() 返回 41：
+    //   slot 0~8  手持栏（触发判定主区）
+    //   slot 9~35 背包主区（仅作材料来源与合成火把溢出区，火把数量不参与触发判定）
+    //   slot 36~39 装甲槽、slot 40 副手槽（本 mod 绝不操作装甲槽）
+    //   slot 40   副手/左手（可配置计入触发判定，默认计入）
+    private static final int HOTBAR_END = 9;
     private static final int MAIN_INVENTORY_END = 36;
+    private static final int OFFHAND_SLOT = 40;
 
     // ========== OreDictionary ID 缓存 ==========
     private static int oreIdCoal;
@@ -146,7 +153,8 @@ public class TorchAutoCraftHandler {
     private void tryAutoCraftTorches(EntityPlayer player) {
         InventoryPlayer inv = player.inventory;
 
-        // 1. 统计手持栏 + 背包主区（slot 0~35）中火把的总数
+        // 1. 统计手持栏 + 副手（slot 0~8 + 40，副手可配置）中火把的总数。
+        //    背包主区（slot 9~35）的火把数量不参与触发判定。
         int carriedTorchCount = countCarriedTorches(inv);
         if (TorchAutoCraft.cfgDebugLog) {
             TorchAutoCraft.logger.info(
@@ -201,17 +209,30 @@ public class TorchAutoCraftHandler {
     // ============================================================
 
     /**
-     * 统计手持栏 + 背包主区（slot 0~35）中【原版火把】的数量。
+     * 统计触发判定区中的【原版火把】数量：
+     *   手持栏（slot 0~8）+ 副手/左手（slot 40，cfg.countOffhand 可开关，默认计入）。
+     * 背包主区（slot 9~35）的火把数量不参与判定。
      * 仅匹配 ITEM_TORCH，不通过 OreDictionary（避免把其他 mod 的火把也算进来）。
      */
     private int countCarriedTorches(InventoryPlayer inv) {
         int total = 0;
-        for (int i = 0; i < MAIN_INVENTORY_END; i++) {
+
+        // 手持栏 slot 0~8
+        for (int i = 0; i < HOTBAR_END; i++) {
             ItemStack stack = inv.getStackInSlot(i);
             if (!stack.isEmpty() && stack.getItem() == ITEM_TORCH) {
                 total += stack.getCount();
             }
         }
+
+        // 副手/左手 slot 40（cfg 可配置是否计入，默认计入）
+        if (TorchAutoCraft.cfgCountOffhand) {
+            ItemStack offhand = inv.getStackInSlot(OFFHAND_SLOT);
+            if (!offhand.isEmpty() && offhand.getItem() == ITEM_TORCH) {
+                total += offhand.getCount();
+            }
+        }
+
         return total;
     }
 

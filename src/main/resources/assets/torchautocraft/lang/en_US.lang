@@ -1,11 +1,11 @@
 # Torch AutoCraft - English (en-US, default)
 tac.modname=Torch AutoCraft
-tac.moddescription=Automatically detects the number of vanilla torches in your hotbar and main inventory. When they drop below the threshold, it crafts vanilla torches using coal/charcoal + sticks (OreDictionary) from your inventory.
+tac.moddescription=Automatically detects the number of vanilla torches in your hotbar (and offhand, optional). When they drop below the threshold, it crafts vanilla torches using coal/charcoal + sticks (OreDictionary) from your inventory. Main inventory torches are ignored.
 tac.config.general=General
 tac.config.enabled=Enabled
 tac.config.enabled.tooltip=Whether to enable automatic torch crafting.
 tac.config.torchThreshold=Torch Threshold
-tac.config.torchThreshold.tooltip=Auto-craft when the total torches in the hotbar and main inventory drop below this value.
+tac.config.torchThreshold.tooltip=Auto-craft when the torches in the hotbar (and offhand, if counted) drop below this value. Main inventory torches are ignored.
 tac.config.craftAmount=Craft Amount
 tac.config.craftAmount.tooltip=Target number of torches to craft per trigger.
 tac.config.checkIntervalTicks=Check Interval (Ticks)
@@ -18,3 +18,5 @@ tac.config.preferCharcoal=Prefer Charcoal
 tac.config.preferCharcoal.tooltip=Prefer charcoal (true) or coal (false) as fuel.
 tac.config.debugLog=Debug Log
 tac.config.debugLog.tooltip=Enable debug logging (prints info on every check).
+tac.config.countOffhand=Count Offhand (Left Hand)
+tac.config.countOffhand.tooltip=Include the offhand (left hand) slot when counting torches for the auto-craft trigger. Main inventory torches are always ignored.

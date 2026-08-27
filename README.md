@@ -4,17 +4,17 @@
 [![Forge](https://img.shields.io/badge/Forge-14.23.5.2847-orange.svg)](https://files.minecraftforge.net/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-一个简单的 Minecraft Forge 1.12.2 模组：当你**手持栏 + 主物品栏**中的原版火把数量低于阈值时，自动用背包中的**煤炭/木炭 + 木棍**合成原版火把补充。
+一个简单的 Minecraft Forge 1.12.2 模组：当你**手持栏**（及可选副手/左手）中的原版火把数量低于阈值时，自动用背包中的**煤炭/木炭 + 木棍**合成原版火把补充。
 
-A tiny Minecraft Forge 1.12.2 mod: when your **hotbar + main inventory** vanilla torch count drops below a threshold, it automatically crafts vanilla torches from **coal/charcoal + stick** in your inventory.
+A tiny Minecraft Forge 1.12.2 mod: when your **hotbar** (and optional offhand) vanilla torch count drops below a threshold, it automatically crafts vanilla torches from **coal/charcoal + stick** in your inventory.
 
 ---
 
 ## ✨ 功能特性 / Features
 
 - **自动补火把** / Auto-refill torches — 火把不足时自动合成，无需打开合成台。
-- **判定区** / Detection region — 手持栏 (0-8) + 主物品栏 (9-35)，**不含护甲与副手栏**。
-  Hotbar (0-8) + main inventory (9-35); armor and offhand are excluded.
+- **判定区** / Detection region — 手持栏 (0-8) + 副手/左手 (slot 40，可 cfg 开关，默认计入)；**背包主区火把不参与判定**。
+  Hotbar (0-8) + offhand (slot 40, configurable, on by default); main inventory torches are ignored.
 - **矿物词典匹配** / OreDictionary — 优先按 `coal` / `charcoal` / `stick` 矿词匹配，兼容其他 mod 的燃料/木棍；无矿词时自动回退到原版物品。
 - **合成配方** / Recipe — 1 煤炭/木炭 + 1 木棍 = **4 个原版火把**（与原版合成一致）。
 - **火把分配** / Distribution — 合成出的火把优先填入手持栏；背包满时多余火把**掉落在地**，绝不进入护甲/副手栏。
@@ -43,6 +43,7 @@ A tiny Minecraft Forge 1.12.2 mod: when your **hotbar + main inventory** vanilla
 | `adventureEnabled` | `true` | - | 冒险模式启用 |
 | `preferCharcoal` | `false` | - | 优先木炭（`true`）还是煤炭（`false`） |
 | `debugLog` | `false` | - | 调试日志 |
+| `countOffhand` | `true` | - | 触发判定是否计入副手（左手）槽位火把 |
 
 ## 🛠️ 构建 / Build
 
@@ -57,12 +58,12 @@ set JAVA_HOME=D:\Apps\JDK8
 gradle build --offline
 ```
 
-构建产物位于 `build/libs/torchautocraft-1.0.1.jar`。
+构建产物位于 `build/libs/torchautocraft-1.0.2.jar`。
 
 ## 🚀 安装 / Install
 
 1. 安装 [Minecraft Forge 1.12.2](https://files.minecraftforge.net/)（14.23.5.2847 或更新）。
-2. 将 `torchautocraft-1.0.1.jar` 放入 `mods/` 文件夹。
+2. 将 `torchautocraft-1.0.2.jar` 放入 `mods/` 文件夹。
 3. 启动游戏即可，无需额外配置。
 
 ## 📝 说明 / Notes

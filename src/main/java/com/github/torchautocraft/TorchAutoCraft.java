@@ -24,7 +24,7 @@ public class TorchAutoCraft {
 
     public static final String MODID = "torchautocraft";
     public static final String NAME = "Torch AutoCraft";
-    public static final String VERSION = "1.0.1";
+    public static final String VERSION = "1.0.2";
 
     public static Logger logger = LogManager.getLogger(MODID);
 
@@ -40,6 +40,7 @@ public class TorchAutoCraft {
     public static boolean cfgAdventureEnabled;
     public static boolean cfgPreferCharcoal;
     public static boolean cfgDebugLog;
+    public static boolean cfgCountOffhand;
 
     @EventHandler
     public void preInit(FMLPreInitializationEvent event) {
@@ -86,7 +87,7 @@ public class TorchAutoCraft {
 
         Property pTorchThreshold = config.get(
             "torchThreshold", "general", 16,
-            "Auto-craft when the total torches in the hotbar and main inventory drop below this value.",
+            "Auto-craft when the torches in the hotbar (and offhand, if counted) drop below this value. Main inventory torches are always ignored.",
             1, 64
         );
         pTorchThreshold.setLanguageKey("tac.config.torchThreshold");
@@ -135,6 +136,13 @@ public class TorchAutoCraft {
         );
         pDebugLog.setLanguageKey("tac.config.debugLog");
         cfgDebugLog = pDebugLog.getBoolean(false);
+
+        Property pCountOffhand = config.get(
+            "countOffhand", "general", true,
+            "Include the offhand (left hand) slot when counting torches for the auto-craft trigger. Main inventory torches are always ignored."
+        );
+        pCountOffhand.setLanguageKey("tac.config.countOffhand");
+        cfgCountOffhand = pCountOffhand.getBoolean(true);
 
         if (config.hasChanged()) {
             config.save();
