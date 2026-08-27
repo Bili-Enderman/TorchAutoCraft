@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * 核心逻辑：监听玩家 tick，检测手持栏（及可选副手/左手）【原版火把】数量，
  * 不足时通过 OreDictionary 矿词匹配消耗背包中的煤炭/木炭+木棍，
- * 合成【原版火把】并补充到手持栏。
+ * 合成【原版火把】并补充到手持栏 / 副手。
  *
  * 设计原则：
  *   - 火把检测 / 产出：固定使用 ITEM_TORCH（原版火把），不走 OreDictionary
@@ -24,6 +24,9 @@ import java.util.List;
  *     矿词为空（纯 Forge 1.12.2 不注册这些矿词）时回退匹配原版煤炭/木炭/木棍
  *   - 触发判定区：手持栏（slot 0~8）+ 副手/左手（slot 40，cfg 可开关，默认计入）；
  *     背包主区（slot 9~35）的火把数量完全不参与触发判定
+ *   - 补充规则：副手（左手）火把数低于阈值时优先补充副手；手持栏或副手火把数为 0
+ *     时不做任何补充（尊重玩家主动清空）
+ *   - 运行时开关：/torchautocraft 命令可临时启用/禁用本 mod（不写入 cfg）
  *
  * 仅单人模式 / 服务端执行，排除创造模式（可配置冒险模式）。
  */
@@ -105,8 +108,8 @@ public class TorchAutoCraftHandler {
         // 服务端/单人世界逻辑端执行（不是客户端渲染端）
         if (player == null || player.world.isRemote) return;
 
-        // 检查是否启用
-        if (!TorchAutoCraft.cfgEnabled) return;
+        // 检查是否启用（cfg 配置 + /torchautocraft 运行时开关）
+        if (!TorchAutoCraft.cfgEnabled || !TorchAutoCraft.runtimeEnabled) return;
 
         // 检查游戏模式
         if (!isAllowedGameMode(player)) return;
@@ -153,20 +156,34 @@ public class TorchAutoCraftHandler {
     private void tryAutoCraftTorches(EntityPlayer player) {
         InventoryPlayer inv = player.inventory;
 
-        // 1. 统计手持栏 + 副手（slot 0~8 + 40，副手可配置）中火把的总数。
+        // 1. 分别统计手持栏（slot 0~8）与副手/左手（slot 40，cfg 可开关）中的火把数量。
         //    背包主区（slot 9~35）的火把数量不参与触发判定。
-        int carriedTorchCount = countCarriedTorches(inv);
+        int hotbarCount = countTorchesInSlots(inv, 0, HOTBAR_END);
+        int offhandCount = TorchAutoCraft.cfgCountOffhand ? countTorchesInSlot(inv, OFFHAND_SLOT) : 0;
+        int carriedTorchCount = hotbarCount + offhandCount;
+
+        // 2. 手持栏或副手火把数量为 0 时不补充（尊重玩家主动清空，避免强行塞火把）。
+        if (hotbarCount == 0 || (TorchAutoCraft.cfgCountOffhand && offhandCount == 0)) {
+            if (TorchAutoCraft.cfgDebugLog) {
+                TorchAutoCraft.logger.info(
+                    "[TorchAutoCraft] Player={}, hotbar={}, offhand={}: a region is 0, skip refill.",
+                    player.getName(), hotbarCount, offhandCount
+                );
+            }
+            return;
+        }
+
         if (TorchAutoCraft.cfgDebugLog) {
             TorchAutoCraft.logger.info(
-                "[TorchAutoCraft] Player={}, carriedTorches={}, threshold={}",
-                player.getName(), carriedTorchCount, TorchAutoCraft.cfgTorchThreshold
+                "[TorchAutoCraft] Player={}, hotbar={}, offhand={}, carried={}, threshold={}",
+                player.getName(), hotbarCount, offhandCount, carriedTorchCount, TorchAutoCraft.cfgTorchThreshold
             );
         }
 
-        // 2. 火把充足，无需合成
+        // 3. 火把充足，无需合成
         if (carriedTorchCount >= TorchAutoCraft.cfgTorchThreshold) return;
 
-        // 3. 计算需要合成的火把数量
+        // 4. 计算需要合成的火把数量
         int needed = TorchAutoCraft.cfgTorchThreshold - carriedTorchCount;
         int targetCraft = Math.min(needed, TorchAutoCraft.cfgCraftAmount);
         // 每 1 煤炭 + 1 木棍 = 4 火把，所需材料组数 = ceil(targetCraft / 4)
@@ -179,7 +196,7 @@ public class TorchAutoCraftHandler {
             );
         }
 
-        // 4. 通过 OreDictionary 在背包中查找燃料（煤炭/木炭）和木棍并合成
+        // 5. 通过 OreDictionary 在背包中查找燃料（煤炭/木炭）和木棍并合成
         int craftedPairs = consumeMaterialsAndCraft(inv, requiredPairs);
         if (craftedPairs <= 0) {
             if (TorchAutoCraft.cfgDebugLog) {
@@ -190,15 +207,15 @@ public class TorchAutoCraftHandler {
 
         int torchesProduced = craftedPairs * 4;
 
-        // 5. 将合成出的火把分配到手持栏
-        distributeTorchesToHotbar(inv, torchesProduced);
+        // 6. 分配合成出的火把：副手（左手）低于阈值时优先补充副手，再补手持栏
+        distributeTorchesToHotbar(inv, torchesProduced, hotbarCount, offhandCount);
 
-        // 6. 同步库存到客户端（关键！否则客户端显示旧数据，物品会变"幽灵"）
+        // 7. 同步库存到客户端（关键！否则客户端显示旧数据，物品会变"幽灵"）
         player.inventoryContainer.detectAndSendChanges();
 
         if (TorchAutoCraft.cfgDebugLog) {
             TorchAutoCraft.logger.info(
-                "[TorchAutoCraft] Crafted {} pairs -> {} torches, distributed to hotbar.",
+                "[TorchAutoCraft] Crafted {} pairs -> {} torches, distributed.",
                 craftedPairs, torchesProduced
             );
         }
@@ -215,25 +232,30 @@ public class TorchAutoCraftHandler {
      * 仅匹配 ITEM_TORCH，不通过 OreDictionary（避免把其他 mod 的火把也算进来）。
      */
     private int countCarriedTorches(InventoryPlayer inv) {
-        int total = 0;
+        int total = countTorchesInSlots(inv, 0, HOTBAR_END);
+        if (TorchAutoCraft.cfgCountOffhand) {
+            total += countTorchesInSlot(inv, OFFHAND_SLOT);
+        }
+        return total;
+    }
 
-        // 手持栏 slot 0~8
-        for (int i = 0; i < HOTBAR_END; i++) {
+    /** 统计 [start, end) 槽位范围内【原版火把】的数量 */
+    private int countTorchesInSlots(InventoryPlayer inv, int start, int end) {
+        int total = 0;
+        for (int i = start; i < end; i++) {
             ItemStack stack = inv.getStackInSlot(i);
             if (!stack.isEmpty() && stack.getItem() == ITEM_TORCH) {
                 total += stack.getCount();
             }
         }
-
-        // 副手/左手 slot 40（cfg 可配置是否计入，默认计入）
-        if (TorchAutoCraft.cfgCountOffhand) {
-            ItemStack offhand = inv.getStackInSlot(OFFHAND_SLOT);
-            if (!offhand.isEmpty() && offhand.getItem() == ITEM_TORCH) {
-                total += offhand.getCount();
-            }
-        }
-
         return total;
+    }
+
+    /** 统计单个槽位中的【原版火把】数量 */
+    private int countTorchesInSlot(InventoryPlayer inv, int slot) {
+        ItemStack stack = inv.getStackInSlot(slot);
+        if (stack.isEmpty() || stack.getItem() != ITEM_TORCH) return 0;
+        return stack.getCount();
     }
 
     /**
@@ -332,15 +354,26 @@ public class TorchAutoCraftHandler {
     }
 
     /**
-     * 将合成出的火把分配到手持栏。
+     * 将合成出的火把分配到 副手 → 手持栏 → 背包主区 → 丢地。
      * 策略：
+     *   0) 副手（左手）火把数低于阈值时优先补充副手至阈值
      *   1) 堆叠到手持栏已有的火把格
      *   2) 填入手持栏空槽
      *   3) 手持栏满了 → 放入背包主区（slot 9~35）
      *   4) 仍放不下 → 丢到玩家脚下
      */
-    private void distributeTorchesToHotbar(InventoryPlayer inv, int torchesToAdd) {
+    private void distributeTorchesToHotbar(InventoryPlayer inv, int torchesToAdd, int hotbarCount, int offhandCount) {
         int remaining = torchesToAdd;
+
+        // ---- 第 0 步：副手（左手）火把数低于阈值时优先补充副手至阈值 ----
+        if (TorchAutoCraft.cfgCountOffhand && offhandCount > 0 && offhandCount < TorchAutoCraft.cfgTorchThreshold) {
+            int want = TorchAutoCraft.cfgTorchThreshold - offhandCount;
+            int add = Math.min(remaining, Math.min(want, ITEM_TORCH.getItemStackLimit()));
+            if (add > 0) {
+                inv.getStackInSlot(OFFHAND_SLOT).grow(add);
+                remaining -= add;
+            }
+        }
 
         // ---- 第 1 步：堆叠到手持栏已有的【原版】火把格 ----
         for (int i = 0; i < 9 && remaining > 0; i++) {

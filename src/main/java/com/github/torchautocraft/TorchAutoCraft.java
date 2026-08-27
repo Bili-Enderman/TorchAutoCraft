@@ -6,6 +6,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.Mod.EventHandler;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import org.apache.logging.log4j.Logger;
@@ -24,7 +25,7 @@ public class TorchAutoCraft {
 
     public static final String MODID = "torchautocraft";
     public static final String NAME = "Torch AutoCraft";
-    public static final String VERSION = "1.0.3";
+    public static final String VERSION = "1.0.4";
 
     public static Logger logger = LogManager.getLogger(MODID);
 
@@ -41,6 +42,9 @@ public class TorchAutoCraft {
     public static boolean cfgPreferCharcoal;
     public static boolean cfgDebugLog;
     public static boolean cfgCountOffhand;
+
+    // 运行时开关：由 /torchautocraft 命令临时控制，不写入 cfg、不持久化
+    public static volatile boolean runtimeEnabled = true;
 
     @EventHandler
     public void preInit(FMLPreInitializationEvent event) {
@@ -64,6 +68,13 @@ public class TorchAutoCraft {
         // 后初始化阶段：OreDictionary 此时已就绪
         TorchAutoCraftHandler.initOreDictCache();
         logger.info("TorchAutoCraft postInit complete. OreDictionary cache initialized.");
+    }
+
+    @EventHandler
+    public void serverStarting(FMLServerStartingEvent event) {
+        // 注册 /torchautocraft 命令，用于临时启用/禁用本 mod
+        event.registerServerCommand(new TorchAutoCraftCommand());
+        logger.info("TorchAutoCraft command '/torchautocraft' registered.");
     }
 
     /**

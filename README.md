@@ -17,7 +17,9 @@ A tiny Minecraft Forge 1.12.2 mod: when your **hotbar** (and optional offhand) v
   Hotbar (0-8) + offhand (slot 40, configurable, on by default); main inventory torches are ignored.
 - **矿物词典匹配** / OreDictionary — 优先按 `coal` / `charcoal` / `stick` 矿词匹配，兼容其他 mod 的燃料/木棍；无矿词时自动回退到原版物品。
 - **合成配方** / Recipe — 1 煤炭/木炭 + 1 木棍 = **4 个原版火把**（与原版合成一致）。
-- **火把分配** / Distribution — 合成出的火把优先填入手持栏；背包满时多余火把**掉落在地**，绝不进入护甲/副手栏。
+- **火把分配** / Distribution — 副手（左手）火把低于阈值时**优先补充副手**，再补手持栏；背包满时多余火把**掉落在地**，绝不进入护甲栏。
+- **零值守卫** / Zero guard — 手持栏或副手火把数为 **0** 时不自动补充（尊重玩家主动清空）。
+- **命令开关** / Command toggle — `/torchautocraft on|off|toggle|status` 可临时启用/禁用本 mod（不写入 cfg）。
 - **模式控制** / Game modes — 默认仅生存模式，冒险模式可选开启。
 - **纯英文** / English-only — 不包含任何语言文件与本地化。
 
@@ -50,12 +52,25 @@ set JAVA_HOME=D:\Apps\JDK8
 gradle build --offline
 ```
 
-构建产物位于 `build/libs/torchautocraft-1.0.3.jar`。
+构建产物位于 `build/libs/torchautocraft-1.0.4.jar`。
+
+## ⌨️ 命令 / Command
+
+`/torchautocraft`（OP/管理员权限，单人模式直接可用）
+
+| 子命令 | 作用 |
+|---|---|
+| `on` | 启用自动合成 |
+| `off` | 禁用自动合成 |
+| `toggle`（缺省） | 切换开关 |
+| `status` | 查看当前状态 |
+
+仅临时修改运行时开关，**不写入 cfg、重启后恢复 cfg 配置**。
 
 ## 🚀 安装 / Install
 
 1. 安装 [Minecraft Forge 1.12.2](https://files.minecraftforge.net/)（14.23.5.2847 或更新）。
-2. 将 `torchautocraft-1.0.3.jar` 放入 `mods/` 文件夹。
+2. 将 `torchautocraft-1.0.4.jar` 放入 `mods/` 文件夹。
 3. 启动游戏即可，无需额外配置。
 
 ## 📝 说明 / Notes
