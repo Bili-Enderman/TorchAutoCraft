@@ -24,8 +24,8 @@ import java.util.List;
  *     矿词为空（纯 Forge 1.12.2 不注册这些矿词）时回退匹配原版煤炭/木炭/木棍
  *   - 触发判定区：手持栏（slot 0~8）+ 副手/左手（slot 40，cfg 可开关，默认计入）；
  *     背包主区（slot 9~35）的火把数量完全不参与触发判定
- *   - 补充规则：副手（左手）火把数低于阈值时优先补充副手；手持栏或副手火把数为 0
- *     时不做任何补充（尊重玩家主动清空）
+ *   - 补充规则：副手（左手）火把数低于阈值时优先补充副手；手持栏与副手都为空
+ *     （数量均为 0）时不补充（尊重玩家主动清空）；只有一侧为 0 时另一侧仍正常补充
  *   - 运行时开关：/torchautocraft 命令可临时启用/禁用本 mod（不写入 cfg）
  *
  * 仅单人模式 / 服务端执行，排除创造模式（可配置冒险模式）。
@@ -162,11 +162,12 @@ public class TorchAutoCraftHandler {
         int offhandCount = TorchAutoCraft.cfgCountOffhand ? countTorchesInSlot(inv, OFFHAND_SLOT) : 0;
         int carriedTorchCount = hotbarCount + offhandCount;
 
-        // 2. 手持栏或副手火把数量为 0 时不补充（尊重玩家主动清空，避免强行塞火把）。
-        if (hotbarCount == 0 || (TorchAutoCraft.cfgCountOffhand && offhandCount == 0)) {
+        // 2. 判定区内完全没有火把（手持栏与副手均为 0）时不补充（尊重玩家主动清空）。
+        //    只要任一区域还有火把就继续：副手空时补手持栏，手持栏空时补副手。
+        if (carriedTorchCount == 0) {
             if (TorchAutoCraft.cfgDebugLog) {
                 TorchAutoCraft.logger.info(
-                    "[TorchAutoCraft] Player={}, hotbar={}, offhand={}: a region is 0, skip refill.",
+                    "[TorchAutoCraft] Player={}, hotbar={}, offhand={}: no torches at all, skip refill.",
                     player.getName(), hotbarCount, offhandCount
                 );
             }

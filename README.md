@@ -18,7 +18,8 @@ A tiny Minecraft Forge 1.12.2 mod: when your **hotbar** (and optional offhand) v
 - **矿物词典匹配** / OreDictionary — 优先按 `coal` / `charcoal` / `stick` 矿词匹配，兼容其他 mod 的燃料/木棍；无矿词时自动回退到原版物品。
 - **合成配方** / Recipe — 1 煤炭/木炭 + 1 木棍 = **4 个原版火把**（与原版合成一致）。
 - **火把分配** / Distribution — 副手（左手）火把低于阈值时**优先补充副手**，再补手持栏；背包满时多余火把**掉落在地**，绝不进入护甲栏。
-- **零值守卫** / Zero guard — 手持栏或副手火把数为 **0** 时不自动补充（尊重玩家主动清空）。
+- **零值守卫** / Zero guard — 仅当手持栏**与**副手都无火把（数量均为 **0**）时不自动补充（尊重玩家主动清空）；只要任一侧有火把，另一侧为空时仍会正常补充该有火把的一侧。
+  Only skips when the hotbar **and** the offhand are both torch-free; if either region holds torches it keeps refilling that region.
 - **命令开关** / Command toggle — `/torchautocraft on|off|toggle|status` 可临时启用/禁用本 mod（不写入 cfg）。
 - **模式控制** / Game modes — 默认仅生存模式，冒险模式可选开启。
 - **纯英文** / English-only — 不包含任何语言文件与本地化。
@@ -52,7 +53,7 @@ set JAVA_HOME=D:\Apps\JDK8
 gradle build --offline
 ```
 
-构建产物位于 `build/libs/torchautocraft-1.0.4.jar`。
+构建产物位于 `build/libs/torchautocraft-1.0.5.jar`。
 
 ## ⌨️ 命令 / Command
 
@@ -70,7 +71,7 @@ gradle build --offline
 ## 🚀 安装 / Install
 
 1. 安装 [Minecraft Forge 1.12.2](https://files.minecraftforge.net/)（14.23.5.2847 或更新）。
-2. 将 `torchautocraft-1.0.4.jar` 放入 `mods/` 文件夹。
+2. 将 `torchautocraft-1.0.5.jar` 放入 `mods/` 文件夹。
 3. 启动游戏即可，无需额外配置。
 
 ## 📝 说明 / Notes

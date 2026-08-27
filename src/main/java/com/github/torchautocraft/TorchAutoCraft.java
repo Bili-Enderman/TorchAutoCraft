@@ -25,7 +25,7 @@ public class TorchAutoCraft {
 
     public static final String MODID = "torchautocraft";
     public static final String NAME = "Torch AutoCraft";
-    public static final String VERSION = "1.0.4";
+    public static final String VERSION = "1.0.5";
 
     public static Logger logger = LogManager.getLogger(MODID);
 
