@@ -19,15 +19,7 @@ A tiny Minecraft Forge 1.12.2 mod: when your **hotbar** (and optional offhand) v
 - **合成配方** / Recipe — 1 煤炭/木炭 + 1 木棍 = **4 个原版火把**（与原版合成一致）。
 - **火把分配** / Distribution — 合成出的火把优先填入手持栏；背包满时多余火把**掉落在地**，绝不进入护甲/副手栏。
 - **模式控制** / Game modes — 默认仅生存模式，冒险模式可选开启。
-- **多语言** / i18n — 简体中文 / English；游戏语言为简中或繁中时显示简体中文，其他语言显示英文。
-
-## 🌐 语言 / Language
-
-| 游戏语言 | 显示 |
-|---|---|
-| 简体中文 (zh_CN) | 简体中文 |
-| 繁體中文 (zh_TW) | 简体中文 |
-| 其他 (en_US, ...) | English |
+- **纯英文** / English-only — 不包含任何语言文件与本地化。
 
 ## ⚙️ 配置 / Config
 
@@ -58,12 +50,12 @@ set JAVA_HOME=D:\Apps\JDK8
 gradle build --offline
 ```
 
-构建产物位于 `build/libs/torchautocraft-1.0.2.jar`。
+构建产物位于 `build/libs/torchautocraft-1.0.3.jar`。
 
 ## 🚀 安装 / Install
 
 1. 安装 [Minecraft Forge 1.12.2](https://files.minecraftforge.net/)（14.23.5.2847 或更新）。
-2. 将 `torchautocraft-1.0.2.jar` 放入 `mods/` 文件夹。
+2. 将 `torchautocraft-1.0.3.jar` 放入 `mods/` 文件夹。
 3. 启动游戏即可，无需额外配置。
 
 ## 📝 说明 / Notes

@@ -24,7 +24,7 @@ public class TorchAutoCraft {
 
     public static final String MODID = "torchautocraft";
     public static final String NAME = "Torch AutoCraft";
-    public static final String VERSION = "1.0.2";
+    public static final String VERSION = "1.0.3";
 
     public static Logger logger = LogManager.getLogger(MODID);
 
@@ -69,20 +69,16 @@ public class TorchAutoCraft {
     /**
      * Loads all config options from the Configuration object and caches them.
      *
-     * cfg file comments are written in en-US (the default language).
-     * Language keys (setLanguageKey / setCategoryLanguageKey) let config GUIs display
-     * localized text: zh_CN and zh_TW -> Simplified Chinese, everything else -> en-US.
+     * cfg file comments are written in en-US. This mod is English-only and
+     * intentionally ships no lang files / localization keys.
      */
     public static void loadConfig() {
         config.load();
-
-        config.setCategoryLanguageKey("general", "tac.config.general");
 
         Property pEnabled = config.get(
             "enabled", "general", true,
             "Whether to enable automatic torch crafting."
         );
-        pEnabled.setLanguageKey("tac.config.enabled");
         cfgEnabled = pEnabled.getBoolean(true);
 
         Property pTorchThreshold = config.get(
@@ -90,7 +86,6 @@ public class TorchAutoCraft {
             "Auto-craft when the torches in the hotbar (and offhand, if counted) drop below this value. Main inventory torches are always ignored.",
             1, 64
         );
-        pTorchThreshold.setLanguageKey("tac.config.torchThreshold");
         cfgTorchThreshold = pTorchThreshold.getInt(16);
 
         Property pCraftAmount = config.get(
@@ -98,7 +93,6 @@ public class TorchAutoCraft {
             "Target number of torches to craft per trigger.",
             1, 64
         );
-        pCraftAmount.setLanguageKey("tac.config.craftAmount");
         cfgCraftAmount = pCraftAmount.getInt(16);
 
         Property pCheckInterval = config.get(
@@ -106,42 +100,36 @@ public class TorchAutoCraft {
             "Check interval in game ticks. 20 ticks = 1 second.",
             1, 1200
         );
-        pCheckInterval.setLanguageKey("tac.config.checkIntervalTicks");
         cfgCheckIntervalTicks = pCheckInterval.getInt(20);
 
         Property pSurvivalOnly = config.get(
             "survivalOnly", "general", true,
             "Only enable in survival mode. Disable to also apply in creative mode."
         );
-        pSurvivalOnly.setLanguageKey("tac.config.survivalOnly");
         cfgSurvivalOnly = pSurvivalOnly.getBoolean(true);
 
         Property pAdventure = config.get(
             "adventureEnabled", "general", true,
             "Whether to enable auto-crafting in adventure mode."
         );
-        pAdventure.setLanguageKey("tac.config.adventureEnabled");
         cfgAdventureEnabled = pAdventure.getBoolean(true);
 
         Property pPreferCharcoal = config.get(
             "preferCharcoal", "general", false,
             "Prefer charcoal (true) or coal (false) as fuel."
         );
-        pPreferCharcoal.setLanguageKey("tac.config.preferCharcoal");
         cfgPreferCharcoal = pPreferCharcoal.getBoolean(false);
 
         Property pDebugLog = config.get(
             "debugLog", "general", false,
             "Enable debug logging (prints info on every check)."
         );
-        pDebugLog.setLanguageKey("tac.config.debugLog");
         cfgDebugLog = pDebugLog.getBoolean(false);
 
         Property pCountOffhand = config.get(
             "countOffhand", "general", true,
             "Include the offhand (left hand) slot when counting torches for the auto-craft trigger. Main inventory torches are always ignored."
         );
-        pCountOffhand.setLanguageKey("tac.config.countOffhand");
         cfgCountOffhand = pCountOffhand.getBoolean(true);
 
         if (config.hasChanged()) {
