@@ -2,9 +2,10 @@
   {
     "modid": "torchautocraft",
     "name": "Torch AutoCraft",
-    "description": "Automatically detects vanilla torches in your hotbar (and optional offhand/left hand). When they drop below the threshold, it crafts vanilla torches from coal/charcoal + sticks (OreDictionary) in your inventory. Main inventory torches are ignored. Single-player only, survival/adventure, configurable via cfg.",
+    "description": "Automatically detects vanilla torches in your hotbar (slots 0-8). When they drop below the threshold, it crafts vanilla torches from coal/charcoal + sticks (OreDictionary) in your inventory. Main inventory torches are ignored. Single-player only, survival/adventure, configurable via cfg. This is the 1.7.10 port (no offhand slot).",
     "version": "${version}",
     "mcversion": "${mcversion}",
+    "url": "",
     "authorList": ["TorchAutoCraft"],
     "credits": "Thanks to Minecraft Forge community",
     "logoFile": "",

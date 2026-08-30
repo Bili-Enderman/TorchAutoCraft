@@ -1,46 +1,58 @@
 buildscript {
     repositories {
-        jcenter()
-        maven { url = "https://maven.minecraftforge.net" }
+        mavenCentral()
+        // ForgeGradle 1.2 与 Forge/MCP 构件；files.minecraftforge.net 会重定向到 maven.minecraftforge.net
+        maven {
+            name = "forge"
+            url = "http://files.minecraftforge.net/maven"
+        }
     }
     dependencies {
-        classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT'
+        classpath 'net.minecraftforge.gradle:ForgeGradle:1.2-SNAPSHOT'
     }
 }
 
-apply plugin: 'net.minecraftforge.gradle.forge'
+apply plugin: 'forge'
 
-version = "1.0.6"
+// 版本号：mod名 + mc版本 + mod版本（见 .MCMOD.runtime.txt）
+version = "1.7.10-1.0.1"
 group = "com.github.torchautocraft"
 archivesBaseName = "torchautocraft"
 
 minecraft {
-    version = "1.12.2-14.23.5.2847"
+    version = "1.7.10-10.13.4.1614-1.7.10"
     runDir = "run"
-    mappings = "snapshot_20171003"
-    useDepAts = true
-}
-
-dependencies {
-    // 如需依赖其他mod（如JEI），在此添加
+    mappings = "snapshot_20140925"
 }
 
 processResources {
-    filteringCharset = 'UTF-8'
+    // this will ensure that this task is redone when the versions change.
     inputs.property "version", project.version
     inputs.property "mcversion", project.minecraft.version
 
+    // replace stuff in mcmod.info, nothing else
     from(sourceSets.main.resources.srcDirs) {
         include 'mcmod.info'
         expand 'version': project.version, 'mcversion': project.minecraft.version
     }
 
+    // copy everything else, thats not the mcmod.info
     from(sourceSets.main.resources.srcDirs) {
         exclude 'mcmod.info'
     }
 }
 
-// 编译兼容性
+// ---- 旧版 Mojang S3 下载源（s3.amazonaws.com/Minecraft.Download）已关闭 ----
+// ForgeGradle 1.2 的 downloadClient/downloadServer 仍指向它且必定失败。
+// 客户端/服务端 jar 已手动放到 FG 缓存路径，直接跳过这两个下载任务即可（后续任务读缓存文件）。
+afterEvaluate {
+    ['downloadClient', 'downloadServer'].each { name ->
+        def t = tasks.findByName(name)
+        if (t != null) t.enabled = false
+    }
+}
+
+// 编译兼容性（JDK8 编译，1.7.10 运行无碍）
 compileJava {
     sourceCompatibility = "1.8"
     targetCompatibility = "1.8"

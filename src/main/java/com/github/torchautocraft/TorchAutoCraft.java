@@ -1,31 +1,39 @@
 package com.github.torchautocraft;
 
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.Mod;
+import cpw.mods.fml.common.Mod.EventHandler;
+import cpw.mods.fml.common.event.FMLPostInitializationEvent;
+import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import cpw.mods.fml.common.event.FMLServerStartingEvent;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.Mod.EventHandler;
-import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
-import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
-import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.fml.common.FMLCommonHandler;
-import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.File;
 
+/**
+ * Torch AutoCraft — Minecraft Forge 1.7.10 移植版。
+ *
+ * 1.7.10 差异：
+ *   - Forge 包名 net.minecraftforge.fml.* → cpw.mods.fml.*
+ *   - 无副手槽（1.9 才有），触发判定区仅手持栏（slot 0~8）
+ *   - Configuration API：get(category, key, default, comment)（参数顺序与 1.12.2 相反）
+ *   - 语言：英文注释，无需本地化（与 1.12.2 一致，仅英文）
+ */
 @Mod(
     modid = TorchAutoCraft.MODID,
     name = TorchAutoCraft.NAME,
     version = TorchAutoCraft.VERSION,
-    useMetadata = true,
     acceptableRemoteVersions = "*"
 )
 public class TorchAutoCraft {
 
     public static final String MODID = "torchautocraft";
     public static final String NAME = "Torch AutoCraft";
-    public static final String VERSION = "1.0.6";
+    public static final String VERSION = "1.7.10-1.0.1";
 
     public static Logger logger = LogManager.getLogger(MODID);
 
@@ -41,7 +49,6 @@ public class TorchAutoCraft {
     public static boolean cfgAdventureEnabled;
     public static boolean cfgPreferCharcoal;
     public static boolean cfgDebugLog;
-    public static boolean cfgCountOffhand;
 
     // 运行时开关：由 /torchautocraft 命令临时控制，不写入 cfg、不持久化
     public static volatile boolean runtimeEnabled = true;
@@ -54,7 +61,7 @@ public class TorchAutoCraft {
         loadConfig();
 
         // 注册事件处理器
-        // 关键：1.12.2 中 PlayerTickEvent 只投递到 FMLCommonHandler.instance().bus()，
+        // 关键：1.7.10 中 PlayerTickEvent 只投递到 FMLCommonHandler.instance().bus()，
         // 仅注册 MinecraftForge.EVENT_BUS 会导致 handler 永远不触发。因此同时注册两条总线。
         TorchAutoCraftHandler handler = new TorchAutoCraftHandler();
         MinecraftForge.EVENT_BUS.register(handler);
@@ -86,62 +93,57 @@ public class TorchAutoCraft {
     public static void loadConfig() {
         config.load();
 
+        // 1.7.10 Configuration API：get(category, key, default, comment[, min, max]) 返回 Property
         Property pEnabled = config.get(
-            "enabled", "general", true,
+            Configuration.CATEGORY_GENERAL, "enabled", true,
             "Whether to enable automatic torch crafting."
         );
         cfgEnabled = pEnabled.getBoolean(true);
 
         Property pTorchThreshold = config.get(
-            "torchThreshold", "general", 16,
-            "Auto-craft when the torches in the hotbar (and offhand, if counted) drop below this value. Main inventory torches are always ignored.",
+            Configuration.CATEGORY_GENERAL, "torchThreshold", 16,
+            "Auto-craft when the torches in the hotbar drop below this value. Main inventory torches are always ignored.",
             1, 64
         );
         cfgTorchThreshold = pTorchThreshold.getInt(16);
 
         Property pCraftAmount = config.get(
-            "craftAmount", "general", 16,
+            Configuration.CATEGORY_GENERAL, "craftAmount", 16,
             "Target number of torches to craft per trigger.",
             1, 64
         );
         cfgCraftAmount = pCraftAmount.getInt(16);
 
         Property pCheckInterval = config.get(
-            "checkIntervalTicks", "general", 20,
+            Configuration.CATEGORY_GENERAL, "checkIntervalTicks", 20,
             "Check interval in game ticks. 20 ticks = 1 second.",
             1, 1200
         );
         cfgCheckIntervalTicks = pCheckInterval.getInt(20);
 
         Property pSurvivalOnly = config.get(
-            "survivalOnly", "general", true,
+            Configuration.CATEGORY_GENERAL, "survivalOnly", true,
             "Only enable in survival mode. Disable to also apply in creative mode."
         );
         cfgSurvivalOnly = pSurvivalOnly.getBoolean(true);
 
         Property pAdventure = config.get(
-            "adventureEnabled", "general", true,
+            Configuration.CATEGORY_GENERAL, "adventureEnabled", true,
             "Whether to enable auto-crafting in adventure mode."
         );
         cfgAdventureEnabled = pAdventure.getBoolean(true);
 
         Property pPreferCharcoal = config.get(
-            "preferCharcoal", "general", false,
+            Configuration.CATEGORY_GENERAL, "preferCharcoal", false,
             "Prefer charcoal (true) or coal (false) as fuel."
         );
         cfgPreferCharcoal = pPreferCharcoal.getBoolean(false);
 
         Property pDebugLog = config.get(
-            "debugLog", "general", false,
+            Configuration.CATEGORY_GENERAL, "debugLog", false,
             "Enable debug logging (prints info on every check)."
         );
         cfgDebugLog = pDebugLog.getBoolean(false);
-
-        Property pCountOffhand = config.get(
-            "countOffhand", "general", true,
-            "Include the offhand (left hand) slot when counting torches for the auto-craft trigger. Main inventory torches are always ignored."
-        );
-        cfgCountOffhand = pCountOffhand.getBoolean(true);
 
         if (config.hasChanged()) {
             config.save();

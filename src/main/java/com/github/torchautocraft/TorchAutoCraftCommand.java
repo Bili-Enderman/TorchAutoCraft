@@ -2,10 +2,16 @@ package com.github.torchautocraft;
 
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommandSender;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.ChatComponentText;
 
 /**
  * /torchautocraft 命令：临时启用/禁用本 mod 的自动合成。
+ *
+ * 1.7.10 旧版 CommandBase 命名差异：
+ *   - getCommandName()（非 getName()）
+ *   - getCommandUsage(sender)（非 getUsage(sender)）
+ *   - processCommand(sender, args)（非 execute(server, sender, args)）
+ * 反馈消息使用 ChatComponentText。
  *
  * 用法：
  *   /torchautocraft            → toggle
@@ -17,12 +23,12 @@ import net.minecraft.server.MinecraftServer;
 public class TorchAutoCraftCommand extends CommandBase {
 
     @Override
-    public String getName() {
+    public String getCommandName() {
         return "torchautocraft";
     }
 
     @Override
-    public String getUsage(ICommandSender sender) {
+    public String getCommandUsage(ICommandSender sender) {
         return "/torchautocraft <on|off|toggle|status>";
     }
 
@@ -33,29 +39,28 @@ public class TorchAutoCraftCommand extends CommandBase {
     }
 
     @Override
-    public void execute(MinecraftServer server, ICommandSender sender, String[] args) {
+    public void processCommand(ICommandSender sender, String[] args) {
         String action = (args.length == 0) ? "toggle" : args[0].toLowerCase();
-        boolean enabled;
 
         switch (action) {
             case "on":
-                enabled = true;
+                TorchAutoCraft.runtimeEnabled = true;
+                sender.addChatMessage(new ChatComponentText("TorchAutoCraft automatic crafting enabled"));
                 break;
             case "off":
-                enabled = false;
+                TorchAutoCraft.runtimeEnabled = false;
+                sender.addChatMessage(new ChatComponentText("TorchAutoCraft automatic crafting disabled"));
                 break;
             case "status":
-                notifyCommandListener(sender, this,
-                    "TorchAutoCraft is " + (TorchAutoCraft.runtimeEnabled ? "ENABLED" : "DISABLED"));
-                return;
+                sender.addChatMessage(new ChatComponentText(
+                    "TorchAutoCraft is " + (TorchAutoCraft.runtimeEnabled ? "ENABLED" : "DISABLED")));
+                break;
             case "toggle":
             default:
-                enabled = !TorchAutoCraft.runtimeEnabled;
+                TorchAutoCraft.runtimeEnabled = !TorchAutoCraft.runtimeEnabled;
+                sender.addChatMessage(new ChatComponentText(
+                    "TorchAutoCraft automatic crafting " + (TorchAutoCraft.runtimeEnabled ? "enabled" : "disabled")));
                 break;
         }
-
-        TorchAutoCraft.runtimeEnabled = enabled;
-        notifyCommandListener(sender, this,
-            "TorchAutoCraft automatic crafting " + (enabled ? "enabled" : "disabled"));
     }
 }
