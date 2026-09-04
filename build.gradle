@@ -1,28 +1,30 @@
 buildscript {
     repositories {
         mavenCentral()
-        // ForgeGradle 1.2 与 Forge/MCP 构件；files.minecraftforge.net 会重定向到 maven.minecraftforge.net
         maven {
             name = "forge"
-            url = "http://files.minecraftforge.net/maven"
+            url = "https://maven.minecraftforge.net"
         }
     }
     dependencies {
-        classpath 'net.minecraftforge.gradle:ForgeGradle:1.2-SNAPSHOT'
+        // FG 2.1.x 系列官方适配 1.8.9；2.1.6 为 Forge 官方重发版，
+        // 原版 jar 走 launchermeta.mojang.com、MCP 数据/映射走 maven.minecraftforge.net（均存活）
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.1.6'
     }
 }
 
-apply plugin: 'forge'
+apply plugin: 'net.minecraftforge.gradle.forge'
 
 // 版本号：mod名 + mc版本 + mod版本（见 .MCMOD.runtime.txt）
-version = "1.7.10-1.0.1"
+version = "1.8.9-1.0.1"
 group = "com.github.torchautocraft"
 archivesBaseName = "torchautocraft"
 
 minecraft {
-    version = "1.7.10-10.13.4.1614-1.7.10"
+    version = "1.8.9-11.15.1.2318-1.8.9"
     runDir = "run"
-    mappings = "snapshot_20140925"
+    // 1.8.9 可用的最新 MCP snapshot 映射（maven.minecraftforge.net/de/oceanlabs/mcp）
+    mappings = "snapshot_20160301"
 }
 
 processResources {
@@ -42,17 +44,7 @@ processResources {
     }
 }
 
-// ---- 旧版 Mojang S3 下载源（s3.amazonaws.com/Minecraft.Download）已关闭 ----
-// ForgeGradle 1.2 的 downloadClient/downloadServer 仍指向它且必定失败。
-// 客户端/服务端 jar 已手动放到 FG 缓存路径，直接跳过这两个下载任务即可（后续任务读缓存文件）。
-afterEvaluate {
-    ['downloadClient', 'downloadServer'].each { name ->
-        def t = tasks.findByName(name)
-        if (t != null) t.enabled = false
-    }
-}
-
-// 编译兼容性（JDK8 编译，1.7.10 运行无碍）
+// 编译兼容性（JDK8 编译）
 compileJava {
     sourceCompatibility = "1.8"
     targetCompatibility = "1.8"

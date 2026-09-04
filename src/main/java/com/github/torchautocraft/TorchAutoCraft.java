@@ -1,11 +1,10 @@
 package com.github.torchautocraft;
 
-import cpw.mods.fml.common.FMLCommonHandler;
-import cpw.mods.fml.common.Mod;
-import cpw.mods.fml.common.Mod.EventHandler;
-import cpw.mods.fml.common.event.FMLPostInitializationEvent;
-import cpw.mods.fml.common.event.FMLPreInitializationEvent;
-import cpw.mods.fml.common.event.FMLServerStartingEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.Mod.EventHandler;
+import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
@@ -15,13 +14,15 @@ import org.apache.logging.log4j.Logger;
 import java.io.File;
 
 /**
- * Torch AutoCraft — Minecraft Forge 1.7.10 移植版。
+ * Torch AutoCraft — Minecraft Forge 1.8.9 移植版。
  *
- * 1.7.10 差异：
- *   - Forge 包名 net.minecraftforge.fml.* → cpw.mods.fml.*
- *   - 无副手槽（1.9 才有），触发判定区仅手持栏（slot 0~8）
+ * 1.8.9 差异（相对 1.7.10）：
+ *   - Forge 包名 cpw.mods.fml.* → net.minecraftforge.fml.*（1.8 起 FML 大迁移）
+ *   - 事件总线合并：1.8 起 FML 游戏事件总线并入 MinecraftForge.EVENT_BUS，
+ *     PlayerTickEvent 只注册主总线即可（1.7.10 需要额外注册 FMLCommonHandler.bus()）
  *   - Configuration API：get(category, key, default, comment)（参数顺序与 1.12.2 相反）
- *   - 语言：英文注释，无需本地化（与 1.12.2 一致，仅英文）
+ *   - 仍然无副手槽（1.9 才有），触发判定区仅手持栏（slot 0~8）
+ *   - 语言：英文注释，无需本地化（与 1.7.10/1.12.2 一致，仅英文）
  */
 @Mod(
     modid = TorchAutoCraft.MODID,
@@ -33,7 +34,7 @@ public class TorchAutoCraft {
 
     public static final String MODID = "torchautocraft";
     public static final String NAME = "Torch AutoCraft";
-    public static final String VERSION = "1.7.10-1.0.1";
+    public static final String VERSION = "1.8.9-1.0.1";
 
     public static Logger logger = LogManager.getLogger(MODID);
 
@@ -61,11 +62,10 @@ public class TorchAutoCraft {
         loadConfig();
 
         // 注册事件处理器
-        // 关键：1.7.10 中 PlayerTickEvent 只投递到 FMLCommonHandler.instance().bus()，
-        // 仅注册 MinecraftForge.EVENT_BUS 会导致 handler 永远不触发。因此同时注册两条总线。
+        // 关键：1.8 起 FML 游戏事件总线（TickEvent 等）已并入主事件总线，
+        // 只需注册 MinecraftForge.EVENT_BUS 一条（1.7.10 需要两条）。
         TorchAutoCraftHandler handler = new TorchAutoCraftHandler();
         MinecraftForge.EVENT_BUS.register(handler);
-        FMLCommonHandler.instance().bus().register(handler);
 
         logger.info("TorchAutoCraft preInit complete. Enabled=" + cfgEnabled);
     }
@@ -93,7 +93,7 @@ public class TorchAutoCraft {
     public static void loadConfig() {
         config.load();
 
-        // 1.7.10 Configuration API：get(category, key, default, comment[, min, max]) 返回 Property
+        // 1.8.9 Configuration API：get(category, key, default, comment[, min, max]) 返回 Property
         Property pEnabled = config.get(
             Configuration.CATEGORY_GENERAL, "enabled", true,
             "Whether to enable automatic torch crafting."

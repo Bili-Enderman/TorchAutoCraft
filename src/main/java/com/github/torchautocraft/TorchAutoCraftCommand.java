@@ -7,11 +7,11 @@ import net.minecraft.util.ChatComponentText;
 /**
  * /torchautocraft 命令：临时启用/禁用本 mod 的自动合成。
  *
- * 1.7.10 旧版 CommandBase 命名差异：
+ * 1.8.9 旧版 CommandBase 命名（与 1.7.10 相同，命令大改版是 1.9+ 的事）：
  *   - getCommandName()（非 getName()）
  *   - getCommandUsage(sender)（非 getUsage(sender)）
  *   - processCommand(sender, args)（非 execute(server, sender, args)）
- * 反馈消息使用 ChatComponentText。
+ * 反馈消息使用 ChatComponentText（1.11 才改为 ITextComponent/TextComponentString）。
  *
  * 用法：
  *   /torchautocraft            → toggle

@@ -1,7 +1,7 @@
 package com.github.torchautocraft;
 
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import cpw.mods.fml.common.gameevent.TickEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.init.Blocks;
@@ -18,14 +18,16 @@ import java.util.List;
  * 不足时通过 OreDictionary 矿词匹配消耗背包中的煤炭/木炭+木棍，
  * 合成【原版火把】并补充到手持栏。
  *
- * 1.7.10 移植要点：
+ * 1.8.9 移植要点（相对 1.7.10）：
  *   - 无副手槽（1.9 才引入），触发判定区 = 手持栏（slot 0~8）；背包主区（slot 9~35）不参与判定
- *   - API 差异：player.worldObj（非 world）/ player.getCommandSenderName()（非 getName()）
- *   - 空栈语义：null（非 ItemStack.EMPTY），数量用 stackSize，清空槽位用 setInventorySlotContents(slot, null)
- *   - OreDictionary：木棍矿词为 "stickWood"（1.7.10 命名，1.12.2 是 "stick"）
+ *   - FML 包名迁移：net.minecraftforge.fml.common.eventhandler / gameevent（1.8 起）
+ *   - 事件总线：TickEvent 已并入 MinecraftForge.EVENT_BUS，无需 FMLCommonHandler
+ *   - API 差异：player.worldObj（1.11 才改为 world）/ player.getName()（1.8 起由 getCommandSenderName 更名）
+ *     ItemStack.stackSize（空栈为 null）/ Item.getItemFromBlock(Blocks.torch)（1.8.9 仍为小写字段）
+ *   - OreDictionary：木棍矿词为 "stickWood"（1.8.9 命名）
  *   - 丢地：player.dropPlayerItemWithRandomChoice(stack, false)
  *   - 同步：player.inventoryContainer.detectAndSendChanges()
- *   - 核心算法（OreDict 匹配、消耗、批量合成、分配）与 1.12.2 版一致，仅去掉副手分支
+ *   - 核心算法（OreDict 匹配、消耗、批量合成、分配）与 1.7.10 版一致，仅去掉副手分支
  *
  * 触发规则：
  *   - 手持栏火把数低于阈值（torchThreshold）时合成补充
@@ -37,14 +39,14 @@ public class TorchAutoCraftHandler {
     // ========== OreDictionary 矿词常量（仅用于燃料和木棍） ==========
     private static final String ORE_COAL     = "coal";
     private static final String ORE_CHARCOAL = "charcoal";
-    private static final String ORE_STICK    = "stickWood";   // 1.7.10 木棍矿词
+    private static final String ORE_STICK    = "stickWood";   // 1.8.9 木棍矿词
 
     // ========== 原版火把 Item ==========
-    // 1.7.10 中火把是方块（Blocks.torch），通过 Item.getItemFromBlock 取得其 ItemBlock
+    // 1.8.9 中火把是方块（Blocks.torch），通过 Item.getItemFromBlock 取得其 ItemBlock
     private static final Item ITEM_TORCH = Item.getItemFromBlock(Blocks.torch);
 
     // ========== 槽位范围 ==========
-    // 1.7.10 InventoryPlayer.getSizeInventory() 返回 36（主物品栏）：
+    // 1.8.9 InventoryPlayer.getSizeInventory() 返回 36（主物品栏）：
     //   slot 0~8  手持栏（触发判定区）
     //   slot 9~35 背包主区（仅作材料来源与合成火把溢出区，火把数量不参与触发判定）
     // 盔甲槽独立（不在 36 内），本 mod 绝不操作盔甲
@@ -160,7 +162,7 @@ public class TorchAutoCraftHandler {
             if (TorchAutoCraft.cfgDebugLog) {
                 TorchAutoCraft.logger.info(
                     "[TorchAutoCraft] Player={}, hotbar={}: no torches at all, skip refill.",
-                    player.getCommandSenderName(), hotbarCount
+                    player.getName(), hotbarCount
                 );
             }
             return;
@@ -169,7 +171,7 @@ public class TorchAutoCraftHandler {
         if (TorchAutoCraft.cfgDebugLog) {
             TorchAutoCraft.logger.info(
                 "[TorchAutoCraft] Player={}, hotbar={}, threshold={}",
-                player.getCommandSenderName(), hotbarCount, TorchAutoCraft.cfgTorchThreshold
+                player.getName(), hotbarCount, TorchAutoCraft.cfgTorchThreshold
             );
         }
 
@@ -238,9 +240,9 @@ public class TorchAutoCraftHandler {
      */
     private int consumeMaterialsAndCraft(InventoryPlayer inv, int maxPairs) {
         // 遍历背包所有槽位，分类收集
-        List<Integer> coalSlots     = new ArrayList<>();  // "coal" 矿词（主要是煤炭）
-        List<Integer> charcoalSlots = new ArrayList<>();  // "charcoal" 矿词（木炭）
-        List<Integer> stickSlots    = new ArrayList<>();
+        List<Integer> coalSlots     = new ArrayList<Integer>();  // "coal" 矿词（主要是煤炭）
+        List<Integer> charcoalSlots = new ArrayList<Integer>();  // "charcoal" 矿词（木炭）
+        List<Integer> stickSlots    = new ArrayList<Integer>();
 
         for (int i = 0; i < MAIN_INVENTORY_END; i++) {
             ItemStack stack = inv.getStackInSlot(i);
@@ -270,7 +272,7 @@ public class TorchAutoCraftHandler {
         }
 
         // 合并燃料列表：根据配置决定木炭/煤炭的优先级
-        List<Integer> fuelSlots = new ArrayList<>();
+        List<Integer> fuelSlots = new ArrayList<Integer>();
         if (TorchAutoCraft.cfgPreferCharcoal) {
             fuelSlots.addAll(charcoalSlots);
             fuelSlots.addAll(coalSlots);
@@ -409,10 +411,10 @@ public class TorchAutoCraftHandler {
      * 原版回退匹配：当某矿词为空时，直接按物品 + 元数据匹配原版煤炭/木炭/木棍，
      * 保证无其他 mod 时也能正常合成。
      *
-     * 1.7.10（snapshot_20140925）中 ItemStack 取元数据的方法是 getMetadata()，
-     * 1.12.2 才是 getItemDamage()。
+     * 1.8.9（snapshot_20160301）中 ItemStack 取元数据的方法是 getItemDamage()，
+     * 与 getMetadata() 等价，这里沿用 1.12.2 风格的 getItemDamage()。
      */
     private boolean matchesVanilla(ItemStack stack, Item item, int meta) {
-        return stack != null && stack.getItem() == item && stack.getMetadata() == meta;
+        return stack != null && stack.getItem() == item && stack.getItemDamage() == meta;
     }
 }
