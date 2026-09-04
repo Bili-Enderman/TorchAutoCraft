@@ -1,0 +1,32 @@
+# 构建产物
+build/
+out/
+*.class
+.gradle/
+gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+eclipse/
+*.project
+*.classpath
+.settings/
+.vscode/
+
+# 运行环境
+run/
+logs/
+crash-reports/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 临时构建日志
+build-*.txt
+runserver-*.txt
+*-log.txt
+build-info.txt
