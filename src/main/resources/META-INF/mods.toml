@@ -1,0 +1,32 @@
+modLoader="javafml"
+loaderVersion="[36,)"
+license="All rights reserved"
+
+[[mods]]
+modId="torchautocraft"
+version="${file.jarVersion}"
+displayName="Torch AutoCraft"
+displayTest="IGNORE_ALL_VERSION"
+credits="Ported from the 1.12.2 original."
+authors="com.github.torchautocraft"
+description='''
+Automatically crafts torches from coal/charcoal and sticks in your
+inventory when the torches in your hotbar (and offhand) run low.
+
+Ported from the 1.12.2 version. Same behavior, same config options,
+same /torchautocraft command.
+'''
+
+[[dependencies.torchautocraft]]
+    modId="forge"
+    mandatory=true
+    versionRange="[36,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.torchautocraft]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.16.5,1.17)"
+    ordering="NONE"
+    side="BOTH"

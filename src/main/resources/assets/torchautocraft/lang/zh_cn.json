@@ -1,0 +1,6 @@
+{
+    "commands.torchautocraft.enabled": "TorchAutoCraft 自动合成已启用",
+    "commands.torchautocraft.disabled": "TorchAutoCraft 自动合成已禁用",
+    "commands.torchautocraft.status.enabled": "TorchAutoCraft 当前状态：已启用",
+    "commands.torchautocraft.status.disabled": "TorchAutoCraft 当前状态：已禁用"
+}

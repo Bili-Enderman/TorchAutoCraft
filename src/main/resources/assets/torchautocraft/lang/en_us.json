@@ -1,0 +1,6 @@
+{
+    "commands.torchautocraft.enabled": "TorchAutoCraft automatic crafting enabled",
+    "commands.torchautocraft.disabled": "TorchAutoCraft automatic crafting disabled",
+    "commands.torchautocraft.status.enabled": "TorchAutoCraft is ENABLED",
+    "commands.torchautocraft.status.disabled": "TorchAutoCraft is DISABLED"
+}
