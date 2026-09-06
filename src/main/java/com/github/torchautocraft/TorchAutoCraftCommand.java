@@ -10,9 +10,9 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 /**
  * /torchautocraft 命令：临时启用/禁用本 mod 的自动合成。
  *
- * 1.20.5 命令体系：旧版 CommandBase（getCommandName/processCommand）→ Brigadier。
+ * 1.20.6 命令体系：旧版 CommandBase（getCommandName/processCommand）→ Brigadier。
  * 经 RegisterCommandsEvent 注册（NeoForge 游戏事件总线）。
- * 反馈：CommandSourceStack.sendSuccess(Supplier<Component>, broadcast)（1.20.5 为 Supplier 形式）。
+ * 反馈：CommandSourceStack.sendSuccess(Supplier<Component>, broadcast)（1.20.2+ 为 Supplier 形式，1.20.6 沿用）。
  *
  * 用法（与 1.7.10/1.8.9 版一致）：
  *   /torchautocraft            → toggle

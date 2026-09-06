@@ -9,7 +9,7 @@ version="${mod_version}" #mandatory
 displayName="${mod_name}" #mandatory
 authors="TorchAutoCraft"
 description='''
-Automatically detects vanilla torches in your hotbar (slots 0-8). When they drop below the threshold, it crafts vanilla torches from coal/charcoal + sticks in your inventory. Main inventory torches are ignored. Single-player only, survival/adventure, configurable via toml. This is the 1.20.5 NeoForge port (hotbar-only detection, as in the pre-1.9 versions).
+Automatically detects vanilla torches in your hotbar (slots 0-8). When they drop below the threshold, it crafts vanilla torches from coal/charcoal + sticks in your inventory. Main inventory torches are ignored. Single-player only, survival/adventure, configurable via toml. This is the 1.20.6 NeoForge port (hotbar-only detection, as in the pre-1.9 versions).
 '''
 
 [[dependencies.${mod_id}]] #optional

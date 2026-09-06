@@ -3,7 +3,7 @@ package com.github.torchautocraft;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
- * 配置：ModConfigSpec（NeoForge 1.20.5 的 TOML 配置系统，取代旧版 Configuration/cfg）。
+ * 配置：ModConfigSpec（NeoForge 1.20.6 的 TOML 配置系统，取代旧版 Configuration/cfg）。
  *
  * 文件位置：config/torchautocraft-common.toml（Type.COMMON 的默认命名）。
  * 注释全英文，延续本 mod「仅英文、无本地化」的约定。

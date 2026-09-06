@@ -17,8 +17,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * 核心逻辑：监听玩家 tick，检测手持栏（slot 0~8）【原版火把】数量，
  * 不足时消耗背包中的煤炭/木炭+木棍，合成【原版火把】并补充到手持栏。
  *
- * 1.20.5 移植要点（相对 1.8.9）：
- *   - 事件：PlayerTickEvent.Post（1.20.5 起 Pre/Post 拆分，无 phase）；仅逻辑服务端处理
+ * 1.20.6 移植要点（相对 1.8.9）：
+ *   - 事件：PlayerTickEvent.Post（1.20.5 起 Pre/Post 拆分，1.20.6 沿用，无 phase）；仅逻辑服务端处理
  *   - 触发判定区仍为手持栏（slot 0~8）；背包主区（slot 9~35）不参与判定；
  *     副手槽虽在 1.9 已存在，但延续旧版设计不参与判定
  *   - 物品匹配：1.13 后煤炭/木炭是独立物品（Items.COAL / Items.CHARCOAL），无需元数据；
@@ -38,7 +38,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public class TorchAutoCraftHandler {
 
     // ========== 原版火把 Item ==========
-    // 1.20.5 中火把有独立物品 Items.TORCH（不再需要从 Block 取 ItemBlock）
+    // 1.20.6 中火把有独立物品 Items.TORCH（不再需要从 Block 取 ItemBlock）
     private static final Item ITEM_TORCH = Items.TORCH;
 
     // ========== 槽位范围 ==========
@@ -81,7 +81,7 @@ public class TorchAutoCraftHandler {
 
     /**
      * 判断玩家当前游戏模式是否允许自动合成。
-     * 1.20.5 直接读服务端 GameType，比旧版按 capabilities 组合猜测更可靠。
+     * 1.20.6 直接读服务端 GameType，比旧版按 capabilities 组合猜测更可靠。
      */
     private boolean isAllowedGameMode(ServerPlayer player) {
         GameType mode = player.gameMode.getGameModeForPlayer();
