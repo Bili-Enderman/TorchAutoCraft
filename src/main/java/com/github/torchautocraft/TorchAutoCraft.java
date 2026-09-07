@@ -9,7 +9,15 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
 /**
- * Torch AutoCraft — Minecraft 1.20.6 NeoForge 移植版。
+ * Torch AutoCraft — Minecraft 1.21.11 NeoForge 移植版。
+ *
+ * 1.21.11 / NeoForge 21.11 差异（相对 1.20.6）：
+ *   - NeoForge 21.11（21.11.45），元数据仍为 META-INF/neoforge.mods.toml
+ *   - 21.11 官方大改名 ResourceLocation→Identifier、JSpecify 可空注解、RenderType/BakedQuad 重构；
+ *     本 mod 未使用 ResourceLocation/渲染/注册表 API，均不受影响
+ *   - 加载器注入、ModConfigSpec、PlayerTickEvent.Post、Brigadier、
+ *     Inventory/ItemStack API 与 1.20.6 一致（以编译期验证为准）
+ *   - Java 工具链仍为 21
  *
  * 1.20.6 / NeoForge 差异（相对 1.8.9 Forge）：
  *   - 加载器：NeoForge（20.6.141），元数据文件 META-INF/neoforge.mods.toml（1.20.5 起改名）
@@ -35,7 +43,7 @@ public class TorchAutoCraft {
 
     public static final String MODID = "torchautocraft";
     public static final String NAME = "Torch AutoCraft";
-    public static final String VERSION = "1.20.6-1.0.0";
+    public static final String VERSION = "1.21.11-1.0.0";
 
     public static final Logger LOGGER = LogUtils.getLogger();
 

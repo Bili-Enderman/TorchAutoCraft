@@ -4,15 +4,19 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
  * /torchautocraft 命令：临时启用/禁用本 mod 的自动合成。
  *
- * 1.20.6 命令体系：旧版 CommandBase（getCommandName/processCommand）→ Brigadier。
+ * 1.21.11 命令体系：Brigadier 不变；权限检查重做 ——
+ *   hasPermission(int) → permissions().hasPermission(new Permission.HasCommandLevel(level))。
+ *   旧 level 2（OP）对应 PermissionLevel.GAMEMASTERS。
  * 经 RegisterCommandsEvent 注册（NeoForge 游戏事件总线）。
- * 反馈：CommandSourceStack.sendSuccess(Supplier<Component>, broadcast)（1.20.2+ 为 Supplier 形式，1.20.6 沿用）。
+ * 反馈：CommandSourceStack.sendSuccess(Supplier<Component>, broadcast)（1.20.2+ 为 Supplier 形式，1.21.11 沿用）。
  *
  * 用法（与 1.7.10/1.8.9 版一致）：
  *   /torchautocraft            → toggle
@@ -33,7 +37,8 @@ public class TorchAutoCraftCommand {
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("torchautocraft")
-                .requires(source -> source.hasPermission(2))
+                .requires(source -> source.permissions()
+                        .hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS)))
                 .executes(ctx -> {
                     TorchAutoCraft.runtimeEnabled = !TorchAutoCraft.runtimeEnabled;
                     return feedback(ctx.getSource(),
